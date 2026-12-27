@@ -1,0 +1,6 @@
+{
+  "name": "sagit-finch-build",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "remoteUser": "vscode",
+  "postCreateCommand": "bash scripts/on_create.sh"
+}
