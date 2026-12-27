@@ -1,0 +1,20 @@
+name: Build Sagit PortWatch for macOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build macOS app
+        run: |
+          chmod +x macapp/build_macos_app.sh
+          ./macapp/build_macos_app.sh
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: SagitPortWatch-macOS
+          path: macapp/build/SagitPortWatch.app.zip
+          if-no-files-found: error
