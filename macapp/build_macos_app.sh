@@ -13,16 +13,25 @@ SDK="$(xcrun --sdk macosx --show-sdk-path)"
 
 COMMON=(-parse-as-library -O -swift-version 5 -sdk "$SDK" -framework SwiftUI -framework Foundation)
 
+X86_OK=0
+ARM64_OK=0
 echo "== x86_64 =="
-swiftc "${COMMON[@]}" -target x86_64-apple-macos14.0 -o build/SagitPortWatch-x86_64 SagitPortWatch.swift
+if swiftc "${COMMON[@]}" -target x86_64-apple-macos14.0 -o build/SagitPortWatch-x86_64 SagitPortWatch.swift; then X86_OK=1; fi
+echo "== arm64 =="
+if swiftc "${COMMON[@]}" -target arm64-apple-macos14.0 -o build/SagitPortWatch-arm64 SagitPortWatch.swift; then ARM64_OK=1; fi
 
-if swiftc "${COMMON[@]}" -target arm64-apple-macos14.0 -o build/SagitPortWatch-arm64 SagitPortWatch.swift 2>build/arm64.log; then
+if [ "$X86_OK" = 1 ] && [ "$ARM64_OK" = 1 ]; then
   echo "== universal =="
   lipo -create build/SagitPortWatch-x86_64 build/SagitPortWatch-arm64 -output "$APP/Contents/MacOS/SagitPortWatch"
-else
-  echo "== arm64 cross build failed; using x86_64 =="
-  tail -10 build/arm64.log || true
+elif [ "$X86_OK" = 1 ]; then
+  echo "== using x86_64 =="
   cp build/SagitPortWatch-x86_64 "$APP/Contents/MacOS/SagitPortWatch"
+elif [ "$ARM64_OK" = 1 ]; then
+  echo "== using arm64 =="
+  cp build/SagitPortWatch-arm64 "$APP/Contents/MacOS/SagitPortWatch"
+else
+  echo "no architecture compiled successfully"
+  exit 1
 fi
 
 cp Info.plist "$APP/Contents/Info.plist"
