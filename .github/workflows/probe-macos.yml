@@ -1,0 +1,21 @@
+name: Probe macOS runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-latest
+    steps:
+      - name: Probe
+        run: |
+          uname -a
+          sw_vers
+          sysctl -n hw.memsize || true
+          df -h / || true
+          df -h /System/Volumes/Data || true
+          which docker || true
+          which colima || true
+          which qemu-system-x86_64 || true
+          which qemu-system-aarch64 || true
+          xcodebuild -version || true
